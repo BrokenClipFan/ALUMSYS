@@ -131,7 +131,7 @@
             <p class="text-muted">Keep your profile updated and complete your alumni tracer information below.</p>
         </div>
 
-        @if ($alumni)
+        @if ($tracerSurvey)
             <div class="status-banner p-3 p-md-4 mb-4 d-flex align-items-start gap-3">
                 <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-1"
                     style="width: 32px; height: 32px;">
@@ -318,11 +318,11 @@
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-muted">EMPLOYMENT STATUS *</label>
                             <select name="employment_status"
-                                class="form-select @error('employment_status') is-invalid @enderror" required>
+                                class="form-select @error('employment_status') is-invalid @enderror">
                                 <option value="">Select Status</option>
                                 @foreach (['Employed', 'Self-Employed', 'Unemployed'] as $status)
                                     <option value="{{ $status }}"
-                                        {{ old('employment_status', $alumni->employment_status ?? '') === $status ? 'selected' : '' }}>
+                                        {{ old('employment_status', $tracerSurvey->employment_status ?? '') === $status ? 'selected' : '' }}>
                                         {{ $status }}</option>
                                 @endforeach
                             </select>
@@ -334,7 +334,7 @@
                             <label class="form-label small fw-bold text-muted">COMPANY NAME</label>
                             <input type="text" name="company_name"
                                 class="form-control @error('company_name') is-invalid @enderror"
-                                value="{{ old('company_name', $alumni->company_name ?? '') }}"
+                                value="{{ old('company_name', $tracerSurvey->company_name ?? '') }}"
                                 placeholder="e.g. Acme Corporation">
                             @error('company_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -344,7 +344,7 @@
                             <label class="form-label small fw-bold text-muted">JOB POSITION</label>
                             <input type="text" name="job_position"
                                 class="form-control @error('job_position') is-invalid @enderror"
-                                value="{{ old('job_position', $alumni->job_position ?? '') }}"
+                                value="{{ old('job_position', $tracerSurvey->job_position ?? '') }}"
                                 placeholder="e.g. Software Developer">
                             @error('job_position')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -354,7 +354,7 @@
                             <label class="form-label small fw-bold text-muted">COMPANY ADDRESS</label>
                             <input type="text" name="company_address"
                                 class="form-control @error('company_address') is-invalid @enderror"
-                                value="{{ old('company_address', $alumni->company_address ?? '') }}"
+                                value="{{ old('company_address', $tracerSurvey->company_address ?? '') }}"
                                 placeholder="City, Province">
                             @error('company_address')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -364,7 +364,7 @@
                             <label class="form-label small fw-bold text-muted">DATE HIRED</label>
                             <input type="date" name="date_hired"
                                 class="form-control @error('date_hired') is-invalid @enderror"
-                                value="{{ old('date_hired', optional($alumni?->date_hired)->format('Y-m-d')) }}">
+                                value="{{ old('date_hired', optional($tracerSurvey?->date_hired)->format('Y-m-d')) }}">
                             @error('date_hired')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -376,7 +376,7 @@
                                 <option value="">Select Salary Range</option>
                                 @foreach (['₱15,000 - ₱20,000', '₱20,000 - ₱30,000', '₱30,000 - ₱50,000', '₱50,000+'] as $range)
                                     <option value="{{ $range }}"
-                                        {{ old('salary_range', $alumni->salary_range ?? '') === $range ? 'selected' : '' }}>
+                                        {{ old('salary_range', $tracerSurvey->salary_range ?? '') === $range ? 'selected' : '' }}>
                                         {{ $range }}</option>
                                 @endforeach
                             </select>
@@ -390,10 +390,10 @@
                                 class="form-select @error('related_to_course') is-invalid @enderror">
                                 <option value="">Select Option</option>
                                 <option value="1"
-                                    {{ old('related_to_course', $alumni->related_to_course ?? '') == '1' ? 'selected' : '' }}>
+                                    {{ old('related_to_course', $tracerSurvey->related_to_course ?? '') == '1' ? 'selected' : '' }}>
                                     Yes</option>
                                 <option value="0"
-                                    {{ old('related_to_course', $alumni->related_to_course ?? '') == '0' ? 'selected' : '' }}>
+                                    {{ old('related_to_course', $tracerSurvey->related_to_course ?? '') == '0' ? 'selected' : '' }}>
                                     No</option>
                             </select>
                             @error('related_to_course')
@@ -419,7 +419,7 @@
                                 <option value="">Select Duration</option>
                                 @foreach (['1-3 months', '3-6 months', '6-12 months', '1+ year'] as $time)
                                     <option value="{{ $time }}"
-                                        {{ old('waiting_time_before_first_job', $alumni->waiting_time_before_first_job ?? '') === $time ? 'selected' : '' }}>
+                                        {{ old('waiting_time_before_first_job', $tracerSurvey->waiting_time_before_first_job ?? '') === $time ? 'selected' : '' }}>
                                         {{ $time }}</option>
                                 @endforeach
                             </select>
@@ -434,7 +434,7 @@
                                 <option value="">Select Source</option>
                                 @foreach (['School Placement / Job Fair', 'Online Job Portal (LinkedIn, Indeed)', 'Walk-in Application', 'Referral / Recommendation'] as $source)
                                     <option value="{{ $source }}"
-                                        {{ old('first_job_source', $alumni->first_job_source ?? '') === $source ? 'selected' : '' }}>
+                                        {{ old('first_job_source', $tracerSurvey->first_job_source ?? '') === $source ? 'selected' : '' }}>
                                         {{ $source }}</option>
                                 @endforeach
                             </select>

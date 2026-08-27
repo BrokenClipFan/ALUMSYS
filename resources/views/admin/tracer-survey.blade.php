@@ -55,7 +55,6 @@
         <!-- SIDEBAR NAVIGATION -->
         <aside class="d-flex flex-column flex-shrink-0 p-3 bg-dark-navy text-white sidebar-nav"
             style="width: 260px; min-height: 100vh;">
-            <!-- Brand -->
             <a href="{{ route('admin.dashboard') }}"
                 class="d-flex align-items-center mb-3 me-md-auto text-white text-decoration-none px-2">
                 <i class="bi bi-mortarboard-fill text-warning fs-3 me-2"></i>
@@ -68,12 +67,9 @@
 
             <hr class="border-secondary opacity-25 my-2">
 
-            <!-- Links -->
             <ul class="nav nav-pills flex-column mb-auto gap-1">
                 <li class="nav-header text-uppercase text-muted px-3 mt-2 mb-1"
-                    style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;">
-                    Overview
-                </li>
+                    style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;">Overview</li>
                 <li class="nav-item">
                     <a href="{{ route('admin.dashboard') }}"
                         class="nav-link fw-bold d-flex align-items-center gap-3 px-3 py-2">
@@ -83,9 +79,7 @@
                 </li>
 
                 <li class="nav-header text-uppercase text-muted px-3 mt-3 mb-1"
-                    style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;">
-                    Management
-                </li>
+                    style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;">Management</li>
                 <li class="nav-item">
                     <a href="{{ route('admin.alumni.index') }}"
                         class="nav-link d-flex align-items-center gap-3 px-3 py-2">
@@ -104,7 +98,6 @@
 
             <hr class="border-secondary opacity-25 my-3">
 
-            <!-- Profile & Logout -->
             <div class="px-2">
                 <div class="d-flex align-items-center gap-2 mb-3">
                     <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
@@ -143,7 +136,6 @@
         <main class="flex-grow-1 p-4 overflow-auto">
             <div class="container-fluid p-0">
 
-                <!-- Header -->
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div>
                         <span class="text-uppercase text-muted fw-semibold small"
@@ -151,10 +143,11 @@
                         <h2 class="fw-bold m-0 text-dark">Graduate Tracer Surveys</h2>
                     </div>
                     <div class="d-flex gap-2">
-                        <button
+                        {{-- <a href="{{ route('admin.tracer-surveys.export') }}" --}}
+                        <a href="$"
                             class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2 rounded-2 bg-white shadow-sm">
                             <i class="bi bi-file-earmark-excel-fill text-success"></i> Export Responses (.xlsx)
-                        </button>
+                        </a>
                     </div>
                 </div>
 
@@ -164,8 +157,9 @@
                         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Submissions Received</p>
                             <div class="d-flex align-items-center justify-content-between">
-                                <h3 class="fw-bold mb-0 text-dark">4 / 7</h3>
-                                <span class="badge bg-success bg-opacity-10 text-success">57.1% Rate</span>
+                                <h3 class="fw-bold mb-0 text-dark">{{ $totalSubmissions }} / {{ $totalAlumni }}</h3>
+                                <span class="badge bg-success bg-opacity-10 text-success">{{ $submissionRate }}%
+                                    Rate</span>
                             </div>
                         </div>
                     </div>
@@ -178,7 +172,7 @@
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Curriculum Alignment</p>
-                            <h3 class="fw-bold mb-0 text-info">80.0%</h3>
+                            <h3 class="fw-bold mb-0 text-info">{{ $curriculumAlignment }}%</h3>
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -215,8 +209,11 @@
                         <div class="col-md-2">
                             <select name="alignment" class="form-select form-select-sm bg-light">
                                 <option value="">All Job Alignment</option>
-                                <option value="related">IT Related</option>
-                                <option value="non-related">Non-IT Related</option>
+                                <option value="related" {{ request('alignment') == 'related' ? 'selected' : '' }}>IT
+                                    Related</option>
+                                <option value="non-related"
+                                    {{ request('alignment') == 'non-related' ? 'selected' : '' }}>Non-IT Related
+                                </option>
                             </select>
                         </div>
                         <div class="col-md-2 d-flex gap-1">
@@ -242,91 +239,75 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- Sample Row 1 -->
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
-                                                style="width: 38px; height: 38px;">
-                                                JS
+                                @forelse ($surveys as $survey)
+                                    @php
+                                        $firstName =
+                                            $survey->alumni->first_name ?? ($survey->user->name ?? 'Respondent');
+                                        $lastName = $survey->alumni->last_name ?? '';
+                                        $fullName = trim("{$firstName} {$lastName}");
+                                        $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
+                                    @endphp
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                                    style="width: 38px; height: 38px;">
+                                                    {{ $initials ?: 'JS' }}
+                                                </div>
+                                                <div>
+                                                    <h6 class="fw-bold m-0 text-dark">{{ $fullName }}</h6>
+                                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                                        {{ $survey->alumni->course ?? 'BSIT' }} • Class of
+                                                        {{ $survey->alumni->graduation_year ?? '2026' }}
+                                                    </small>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <h6 class="fw-bold m-0 text-dark">John Sismar</h6>
-                                                <small class="text-muted" style="font-size: 0.75rem;">BSIT • Class of
-                                                    2026</small>
+                                        </td>
+                                        <td><span
+                                                class="text-secondary small fw-medium">{{ $survey->created_at->format('M d, Y') }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1">
+                                                {{ $survey->employment_status ?? 'Employed' }}
+                                            </span>
+                                        </td>
+                                        <td class="fw-semibold text-dark">
+                                            {{ $survey->time_to_first_job ?? '1 - 3 Months' }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-1 text-warning">
+                                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                                    class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                                    class="bi bi-star-fill"></i>
+                                                <span class="text-muted ms-1 small">(Very Relevant)</span>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="text-secondary small fw-medium">Mar 28, 2026</span></td>
-                                    <td><span class="badge bg-success bg-opacity-10 text-success px-2 py-1">Employed
-                                            (IT Field)</span></td>
-                                    <td class="fw-semibold text-dark">1 - 3 Months</td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-1 text-warning">
-                                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
-                                                class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
-                                                class="bi bi-star-fill"></i>
-                                            <span class="text-muted ms-1 small">(Very Relevant)</span>
-                                        </div>
-                                    </td>
-                                    <td class="text-end">
-                                        <button class="btn btn-light btn-sm border text-primary fw-semibold px-3"
-                                            data-bs-toggle="modal" data-bs-target="#viewSurveyModal1">
-                                            <i class="bi bi-file-earmark-text me-1"></i> View Full Response
-                                        </button>
-                                    </td>
-                                </tr>
-
-                                <!-- Sample Row 2 -->
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="avatar bg-info text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
-                                                style="width: 38px; height: 38px;">
-                                                MD
-                                            </div>
-                                            <div>
-                                                <h6 class="fw-bold m-0 text-dark">Maria Dela Cruz</h6>
-                                                <small class="text-muted" style="font-size: 0.75rem;">BSED • Class of
-                                                    2025</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="text-secondary small fw-medium">Mar 20, 2026</span></td>
-                                    <td><span
-                                            class="badge bg-warning bg-opacity-10 text-warning px-2 py-1">Self-Employed</span>
-                                    </td>
-                                    <td class="fw-semibold text-dark">3 - 6 Months</td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-1 text-warning">
-                                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
-                                                class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
-                                                class="bi bi-star"></i>
-                                            <span class="text-muted ms-1 small">(Relevant)</span>
-                                        </div>
-                                    </td>
-                                    <td class="text-end">
-                                        <button class="btn btn-light btn-sm border text-primary fw-semibold px-3"
-                                            data-bs-toggle="modal" data-bs-target="#viewSurveyModal1">
-                                            <i class="bi bi-file-earmark-text me-1"></i> View Full Response
-                                        </button>
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td class="text-end">
+                                            <button class="btn btn-light btn-sm border text-primary fw-semibold px-3"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#viewSurveyModal{{ $survey->id }}">
+                                                <i class="bi bi-file-earmark-text me-1"></i> View Full Response
+                                            </button>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">
+                                            No tracer survey responses found matching your criteria.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
 
-                    <!-- Footer -->
+                    <!-- Footer / Pagination -->
                     <div class="p-3 border-top d-flex align-items-center justify-content-between bg-white">
-                        <small class="text-muted">Showing <strong>1 to 2</strong> of <strong>4</strong>
-                            submissions</small>
-                        <nav>
-                            <ul class="pagination pagination-sm m-0">
-                                <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                                <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                            </ul>
-                        </nav>
+                        <small class="text-muted">Showing <strong>{{ $surveys->firstItem() ?? 0 }} to
+                                {{ $surveys->lastItem() ?? 0 }}</strong> of
+                            <strong>{{ $surveys->total() }}</strong> submissions</small>
+                        <div>
+                            {{ $surveys->links('pagination::bootstrap-5') }}
+                        </div>
                     </div>
                 </div>
 
@@ -334,106 +315,129 @@
         </main>
     </div>
 
-    <!-- SURVEY RESPONSE DETAIL MODAL -->
-    <div class="modal fade" id="viewSurveyModal1" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-dark-navy text-white">
-                    <h5 class="modal-title fw-bold fs-6"><i
-                            class="bi bi-clipboard-check-fill text-warning me-2"></i>Tracer Survey Full Response</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <!-- Respondent Info Header -->
-                    <div class="p-3 bg-light rounded-3 border mb-4 d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-5"
-                                style="width: 48px; height: 48px;">
-                                JS
-                            </div>
-                            <div>
-                                <h5 class="fw-bold m-0">John Sismar</h5>
-                                <span class="text-muted small">BSIT • Class of 2026 | ID: 2022-0012</span>
-                            </div>
-                        </div>
-                        <span class="badge bg-success">Submitted: Mar 28, 2026</span>
+    <!-- DYNAMIC SURVEY RESPONSE DETAIL MODALS -->
+    @foreach ($surveys as $survey)
+        @php
+            $firstName = $survey->alumni->first_name ?? ($survey->user->name ?? 'Respondent');
+            $lastName = $survey->alumni->last_name ?? '';
+            $fullName = trim("{$firstName} {$lastName}");
+            $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
+        @endphp
+        <div class="modal fade" id="viewSurveyModal{{ $survey->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-dark-navy text-white">
+                        <h5 class="modal-title fw-bold fs-6"><i
+                                class="bi bi-clipboard-check-fill text-warning me-2"></i>Tracer Survey Full Response
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
                     </div>
+                    <div class="modal-body p-4">
+                        <!-- Respondent Info Header -->
+                        <div
+                            class="p-3 bg-light rounded-3 border mb-4 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-5"
+                                    style="width: 48px; height: 48px;">
+                                    {{ $initials ?: 'JS' }}
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold m-0">{{ $fullName }}</h5>
+                                    <span class="text-muted small">
+                                        {{ $survey->alumni->course ?? 'BSIT' }} • Class of
+                                        {{ $survey->alumni->graduation_year ?? '2026' }} | ID:
+                                        {{ $survey->alumni->student_id ?? 'N/A' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="badge bg-success">Submitted:
+                                {{ $survey->created_at->format('M d, Y') }}</span>
+                        </div>
 
-                    <!-- Survey Questions & Answers Grid -->
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="p-3 border rounded-3 bg-white h-100">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">1. Current Employment Status</small>
-                                <p class="fw-semibold text-dark m-0">Employed Full-time</p>
+                        <!-- Survey Answers Grid -->
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white h-100">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">1. Current Employment Status</small>
+                                    <p class="fw-semibold text-dark m-0">
+                                        {{ $survey->employment_status ?? 'Employed Full-time' }}</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 border rounded-3 bg-white h-100">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">2. Present Occupation / Position</small>
-                                <p class="fw-semibold text-dark m-0">Network Engineer</p>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white h-100">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">2. Present Occupation / Position</small>
+                                    <p class="fw-semibold text-dark m-0">{{ $survey->job_position ?? 'N/A' }}</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 border rounded-3 bg-white h-100">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">3. Company / Organization Name</small>
-                                <p class="fw-semibold text-dark m-0">TechCorp Solutions</p>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white h-100">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">3. Company / Organization Name</small>
+                                    <p class="fw-semibold text-dark m-0">{{ $survey->company_name ?? 'N/A' }}</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 border rounded-3 bg-white h-100">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">4. Monthly Gross Income Range</small>
-                                <p class="fw-semibold text-dark m-0">₱30,000 - ₱45,000</p>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white h-100">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">4. Monthly Gross Income Range</small>
+                                    <p class="fw-semibold text-dark m-0">
+                                        {{ $survey->monthly_salary ?? '₱30,000 - ₱45,000' }}</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 border rounded-3 bg-white h-100">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">5. Time to Land First Job</small>
-                                <p class="fw-semibold text-dark m-0">1 to 3 months after graduation</p>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white h-100">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">5. Time to Land First Job</small>
+                                    <p class="fw-semibold text-dark m-0">
+                                        {{ $survey->time_to_first_job ?? '1 to 3 months' }}</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 border rounded-3 bg-white h-100">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">6. Job Relatedness to College Degree</small>
-                                <p class="fw-semibold text-primary m-0"><i class="bi bi-check-circle-fill me-1"></i>
-                                    Highly Related (IT Field)</p>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-white h-100">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">6. Job Relatedness to College Degree</small>
+                                    <p class="fw-semibold text-primary m-0">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        {{ ucfirst($survey->job_alignment ?? 'Highly Related') }}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="p-3 border rounded-3 bg-white">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">7. Most Useful Skills Acquired in College</small>
-                                <div class="d-flex flex-wrap gap-1 mt-1">
-                                    <span class="badge bg-light text-dark border">Network Configuration</span>
-                                    <span class="badge bg-light text-dark border">Database Systems</span>
-                                    <span class="badge bg-light text-dark border">Troubleshooting</span>
+                            <div class="col-12">
+                                <div class="p-3 border rounded-3 bg-white">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">7. Most Useful Skills Acquired in College</small>
+                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                        <span class="badge bg-light text-dark border">Network Configuration</span>
+                                        <span class="badge bg-light text-dark border">Database Systems</span>
+                                        <span class="badge bg-light text-dark border">Troubleshooting</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="p-3 border rounded-3 bg-white">
+                                    <small class="text-uppercase text-muted fw-bold d-block mb-1"
+                                        style="font-size: 0.7rem;">8. Feedback / Suggestions for CCS Curriculum</small>
+                                    <p class="text-secondary small m-0 italic">
+                                        "{{ $survey->feedback ?? 'Including more practical hands-on labs for enterprise networking tools greatly prepared me for my current role.' }}"
+                                    </p>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12">
-                            <div class="p-3 border rounded-3 bg-white">
-                                <small class="text-uppercase text-muted fw-bold d-block mb-1"
-                                    style="font-size: 0.7rem;">8. Feedback / Suggestions for CCS Curriculum</small>
-                                <p class="text-secondary small m-0 italic">"Including more practical hands-on labs for
-                                    enterprise networking tools greatly prepared me for my current role."</p>
-                            </div>
-                        </div>
                     </div>
-                </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><i
-                            class="bi bi-printer me-1"></i> Print Survey</button>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm"
+                            data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                            <i class="bi bi-printer me-1"></i> Print Survey
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    @endforeach
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

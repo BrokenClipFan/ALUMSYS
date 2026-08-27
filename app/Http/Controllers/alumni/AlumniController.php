@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\alumni;
+namespace App\Http\Controllers\Alumni;
 
 use App\Http\Controllers\Controller;
 use App\Models\Alumni;
+use App\Models\TracerSurvey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -11,15 +12,20 @@ use Illuminate\Validation\Rule;
 class AlumniController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display the alumni home page with profile and tracer survey data.
      */
     public function index()
     {
-        $alumni = Auth::user()->alumni;
+        $user = Auth::user();
+        $alumni = $user->alumni;
+        $tracerSurvey = TracerSurvey::where('user_id', $user->id)->first();
 
-        return view('alumni.home', compact('alumni'));
+        return view('alumni.home', compact('alumni', 'tracerSurvey'));
     }
 
+    /**
+     * Store or update alumni personal information and tracer survey.
+     */
     public function storeOrUpdate(Request $request)
     {
         $user = $request->user();
@@ -49,7 +55,7 @@ class AlumniController extends Controller
             'biography' => ['nullable', 'string', 'max:2000'],
 
             // Employment Status & Survey
-            'employment_status' => ['required', 'string', 'in:Employed,Self-Employed,Unemployed'],
+            'employment_status' => ['nullable', 'string', 'in:Employed,Self-Employed,Unemployed'],
             'company_name' => ['nullable', 'required_if:employment_status,Employed', 'string', 'max:255'],
             'company_address' => ['nullable', 'string', 'max:500'],
             'job_position' => ['nullable', 'string', 'max:255'],
@@ -62,59 +68,33 @@ class AlumniController extends Controller
             'first_job_source' => ['nullable', 'string', 'max:255'],
         ]);
 
+        // Filter data specifically for Alumni model
+        $alumniFields = [
+            'first_name', 'middle_name', 'last_name', 'student_id',
+            'course', 'graduation_year', 'birthdate', 'gender',
+            'civil_status', 'phone_number', 'address', 'skills', 'biography'
+        ];
+        $alumniData = array_intersect_key($validated, array_flip($alumniFields));
+
+        // Filter data specifically for TracerSurvey model
+        $surveyFields = [
+            'employment_status', 'company_name', 'company_address',
+            'job_position', 'date_hired', 'salary_range',
+            'related_to_course', 'waiting_time_before_first_job', 'first_job_source'
+        ];
+        $surveyData = array_intersect_key($validated, array_flip($surveyFields));
+
+        // Update or insert records into respective tables
         Alumni::updateOrCreate(
             ['user_id' => $user->id],
-            $validated
+            $alumniData
+        );
+
+        TracerSurvey::updateOrCreate(
+            ['user_id' => $user->id],
+            $surveyData
         );
 
         return back()->with('status', 'Alumni profile and survey saved successfully!');
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

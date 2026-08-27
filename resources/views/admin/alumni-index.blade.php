@@ -1,73 +1,3 @@
-@php
-    // Mock Alumni Dataset
-    $alumniList = [
-        [
-            'id' => 1,
-            'name' => 'John Ninyo Sismar',
-            'initials' => 'JS',
-            'bg_color' => 'bg-primary',
-            'email' => 'john.sismar@example.com',
-            'student_id' => '2022-0012',
-            'program' => 'BSIT',
-            'batch' => '2026',
-            'status' => 'Employed',
-            'status_badge' => 'bg-success',
-            'job_title' => 'Network Engineer',
-            'company' => 'TechCorp Solutions Cebu',
-            'phone' => '+63 917 123 4567',
-            'verified' => true,
-        ],
-        [
-            'id' => 2,
-            'name' => 'Maria Dela Cruz',
-            'initials' => 'MD',
-            'bg_color' => 'bg-info',
-            'email' => 'maria.delacruz@example.com',
-            'student_id' => '2022-0045',
-            'program' => 'BSIT',
-            'batch' => '2025',
-            'status' => 'Employed',
-            'status_badge' => 'bg-success',
-            'job_title' => 'Full-Stack Developer',
-            'company' => 'Innovate Tech PH',
-            'phone' => '+63 918 987 6543',
-            'verified' => true,
-        ],
-        [
-            'id' => 3,
-            'name' => 'Mark Anthony Ramos',
-            'initials' => 'MR',
-            'bg_color' => 'bg-warning',
-            'email' => 'mark.ramos@example.com',
-            'student_id' => '2021-0102',
-            'program' => 'BSED',
-            'batch' => '2024',
-            'status' => 'Self-Employed',
-            'status_badge' => 'bg-warning text-dark',
-            'job_title' => 'Freelance IT Consultant',
-            'company' => 'Self-Employed',
-            'phone' => '+63 922 555 1234',
-            'verified' => true,
-        ],
-        [
-            'id' => 4,
-            'name' => 'Angela Nicole Santos',
-            'initials' => 'AS',
-            'bg_color' => 'bg-purple text-white',
-            'email' => 'angela.santos@example.com',
-            'student_id' => '2022-0089',
-            'program' => 'BSIT',
-            'batch' => '2025',
-            'status' => 'Seeking Employment',
-            'status_badge' => 'bg-danger',
-            'job_title' => 'N/A',
-            'company' => 'N/A',
-            'phone' => '+63 905 333 8899',
-            'verified' => false,
-        ],
-    ];
-@endphp
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -228,25 +158,25 @@
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Total Registered</p>
-                            <h3 class="fw-bold mb-0 text-dark">{{ count($alumniList) }}</h3>
+                            <h3 class="fw-bold mb-0 text-dark">{{ $totalRegistered }}</h3>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Employed Graduates</p>
-                            <h3 class="fw-bold mb-0 text-success">75.0%</h3>
+                            <h3 class="fw-bold mb-0 text-success">{{ $employedPercentage }}%</h3>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Verified Accounts</p>
-                            <h3 class="fw-bold mb-0 text-primary">3 / 4</h3>
+                            <h3 class="fw-bold mb-0 text-primary">{{ $verifiedCount }} / {{ $totalRegistered }}</h3>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">BSIT Graduates</p>
-                            <h3 class="fw-bold mb-0 text-info">3</h3>
+                            <h3 class="fw-bold mb-0 text-info">{{ $bsitCount }}</h3>
                         </div>
                     </div>
                 </div>
@@ -267,16 +197,21 @@
                         <div class="col-md-3">
                             <select name="program" class="form-select form-select-sm bg-light">
                                 <option value="">All Programs</option>
-                                <option value="BSIT">BSIT</option>
-                                <option value="BSED">BSED</option>
+                                <option value="BSIT" {{ request('program') === 'BSIT' ? 'selected' : '' }}>BSIT
+                                </option>
+                                <option value="BSED" {{ request('program') === 'BSED' ? 'selected' : '' }}>BSED
+                                </option>
                             </select>
                         </div>
                         <div class="col-md-2">
                             <select name="batch" class="form-select form-select-sm bg-light">
                                 <option value="">All Batches</option>
-                                <option value="2026">Class of 2026</option>
-                                <option value="2025">Class of 2025</option>
-                                <option value="2024">Class of 2024</option>
+                                <option value="2026" {{ request('batch') == '2026' ? 'selected' : '' }}>Class of
+                                    2026</option>
+                                <option value="2025" {{ request('batch') == '2025' ? 'selected' : '' }}>Class of
+                                    2025</option>
+                                <option value="2024" {{ request('batch') == '2024' ? 'selected' : '' }}>Class of
+                                    2024</option>
                             </select>
                         </div>
                         <div class="col-md-2 d-flex gap-1">
@@ -302,7 +237,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($alumniList as $alumnus)
+                                @forelse ($alumniList as $alumnus)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center gap-3">
@@ -355,22 +290,25 @@
                                             </button>
                                         </td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">
+                                            No alumni records found matching your query.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
 
                     <!-- Pagination -->
                     <div class="p-3 border-top d-flex align-items-center justify-content-between bg-white">
-                        <small class="text-muted">Showing <strong>1 to {{ count($alumniList) }}</strong> of
-                            <strong>{{ count($alumniList) }}</strong> alumni</small>
-                        <nav>
-                            <ul class="pagination pagination-sm m-0">
-                                <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                                <li class="page-item disabled"><a class="page-link" href="#">Next</a></li>
-                            </ul>
-                        </nav>
+                        <small class="text-muted">Showing <strong>{{ $paginatedAlumni->firstItem() ?? 0 }} to
+                                {{ $paginatedAlumni->lastItem() ?? 0 }}</strong> of
+                            <strong>{{ $paginatedAlumni->total() }}</strong> alumni</small>
+                        <div>
+                            {{ $paginatedAlumni->links('pagination::bootstrap-5') }}
+                        </div>
                     </div>
                 </div>
 

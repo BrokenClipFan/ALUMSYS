@@ -159,7 +159,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted text-uppercase mb-1 fw-semibold small">Total Alumni</p>
-                                    <h2 class="fw-bold mb-0 text-dark">{{ $totalAlumni ?? 7 }}</h2>
+                                    <h2 class="fw-bold mb-0 text-dark">{{ $totalAlumni ?? 0 }}</h2>
                                 </div>
                                 <div class="rounded-3 p-3 bg-primary bg-opacity-10 text-primary">
                                     <i class="bi bi-people-fill fs-3"></i>
@@ -173,7 +173,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted text-uppercase mb-1 fw-semibold small">Total Courses</p>
-                                    <h2 class="fw-bold mb-0 text-dark">{{ $totalCourses ?? 2 }}</h2>
+                                    <h2 class="fw-bold mb-0 text-dark">{{ $totalCourses ?? 0 }}</h2>
                                 </div>
                                 <div class="rounded-3 p-3 bg-info bg-opacity-10 text-info">
                                     <i class="bi bi-book-fill fs-3"></i>
@@ -187,7 +187,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted text-uppercase mb-1 fw-semibold small">Survey Submitted</p>
-                                    <h2 class="fw-bold mb-0 text-dark">{{ $surveySubmitted ?? 4 }}</h2>
+                                    <h2 class="fw-bold mb-0 text-dark">{{ $surveySubmitted ?? 0 }}</h2>
                                 </div>
                                 <div class="rounded-3 p-3 bg-success bg-opacity-10 text-success">
                                     <i class="bi bi-file-earmark-check-fill fs-3"></i>
@@ -201,7 +201,7 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted text-uppercase mb-1 fw-semibold small">Completion Rate</p>
-                                    <h2 class="fw-bold mb-0 text-dark">{{ $completionRate ?? '57.1%' }}</h2>
+                                    <h2 class="fw-bold mb-0 text-dark">{{ $completionRate ?? '0%' }}</h2>
                                 </div>
                                 <div class="rounded-3 p-3 bg-warning bg-opacity-10 text-warning">
                                     <i class="bi bi-pie-chart-fill fs-3"></i>
@@ -217,27 +217,27 @@
                         <div
                             class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-success">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Employed</p>
-                            <h3 class="fw-bold mb-0 text-success">{{ $employed ?? 4 }}</h3>
+                            <h3 class="fw-bold mb-0 text-success">{{ $employed ?? 0 }}</h3>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-danger">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Unemployed</p>
-                            <h3 class="fw-bold mb-0 text-danger">{{ $unemployed ?? 2 }}</h3>
+                            <h3 class="fw-bold mb-0 text-danger">{{ $unemployed ?? 0 }}</h3>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div
                             class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-warning">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">Self-Employed</p>
-                            <h3 class="fw-bold mb-0 text-warning">{{ $selfEmployed ?? 1 }}</h3>
+                            <h3 class="fw-bold mb-0 text-warning">{{ $selfEmployed ?? 0 }}</h3>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div
                             class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-4 border-primary">
                             <p class="text-muted text-uppercase mb-1 small fw-semibold">IT Related Field</p>
-                            <h3 class="fw-bold mb-0 text-primary">{{ $itRelated ?? 4 }}</h3>
+                            <h3 class="fw-bold mb-0 text-primary">{{ $itRelated ?? 0 }}</h3>
                         </div>
                     </div>
                 </div>
@@ -298,10 +298,10 @@
             new Chart(document.getElementById('courseChart'), {
                 type: 'bar',
                 data: {
-                    labels: ['BSED', 'BSIT'],
+                    labels: @json($courseLabels ?? []),
                     datasets: [{
                         label: 'Number of Alumni',
-                        data: [2, 5],
+                        data: @json($courseCounts ?? []),
                         backgroundColor: '#82CA9D',
                         borderRadius: 6
                     }]
@@ -326,8 +326,10 @@
                 data: {
                     labels: ['Employed', 'Unemployed', 'Self-Employed'],
                     datasets: [{
-                        data: [{{ $employed ?? 4 }}, {{ $unemployed ?? 2 }},
-                            {{ $selfEmployed ?? 1 }}
+                        data: [
+                            {{ $employed ?? 0 }},
+                            {{ $unemployed ?? 0 }},
+                            {{ $selfEmployed ?? 0 }}
                         ],
                         backgroundColor: ['#198754', '#dc3545', '#ffc107']
                     }]
@@ -344,7 +346,10 @@
                 data: {
                     labels: ['IT Related', 'Not IT Related'],
                     datasets: [{
-                        data: [{{ $itRelated ?? 4 }}, {{ $notItRelated ?? 3 }}],
+                        data: [
+                            {{ $itRelated ?? 0 }},
+                            {{ $notItRelated ?? 0 }}
+                        ],
                         backgroundColor: ['#0d6efd', '#6c757d']
                     }]
                 },

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Alumni;
+use App\Models\TracerSurvey;
 
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -34,4 +35,9 @@ class User extends Authenticatable
     public function alumni() {
         return $this->hasOne(Alumni::class);
     }
+
+    public function tracerSurvey() {
+        return $this->hasOne(TracerSurvey::class);
+    }
+
 }

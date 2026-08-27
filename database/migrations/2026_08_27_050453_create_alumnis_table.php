@@ -34,19 +34,6 @@ return new class extends Migration
             $table->text('skills')->nullable();
             $table->text('biography')->nullable();
 
-            // Employment Status & Survey
-            $table->string('employment_status'); // Fixed typo
-            $table->string('company_name')->nullable();
-            $table->text('company_address')->nullable();
-            $table->string('job_position')->nullable();
-            $table->date('date_hired')->nullable();
-            $table->string('salary_range')->nullable();
-            $table->boolean('related_to_course')->nullable();
-
-            // Employment Journey
-            $table->string('waiting_time_before_first_job')->nullable();
-            $table->string('first_job_source')->nullable();
-
             $table->timestamps();
         });
     }

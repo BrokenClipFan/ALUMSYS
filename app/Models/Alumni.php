@@ -21,15 +21,6 @@ class Alumni extends Model
         'address',
         'skills',
         'biography',
-        'employment_status',
-        'company_name',
-        'company_address',
-        'job_position',
-        'date_hired',
-        'salary_range',
-        'related_to_course',
-        'waiting_time_before_first_job',
-        'first_job_source',
     ];
 
     protected function casts(): array
@@ -43,6 +34,6 @@ class Alumni extends Model
     }
 
     public function user() {
-        $this->belongsTo(User::class);
+        return $this->belongsTo(User::class);
     }
 }
